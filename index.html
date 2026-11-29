@@ -315,6 +315,9 @@
             <button onclick="app.reconcilePlan()" class="w-full -mt-3 mb-5 bg-sky-50 text-sky-700 border border-sky-100 rounded-2xl py-2.5 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-2">
                 🧊 依冰箱實際食材調整菜單
             </button>
+            <button onclick="app.openChatImport()" class="w-full -mt-2 mb-5 bg-amber-50 text-amber-700 border border-gray-200 rounded-2xl py-2.5 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-2">
+                💬 貼上 Gemini 對話的菜單
+            </button>
 
             <div id="ai-loading" class="hidden space-y-4">
                 <div class="flex flex-col items-center justify-center gap-2 text-brand-500 font-medium py-4">
@@ -1241,6 +1244,19 @@
             </div>
         </div>
     </div>
+    <!-- 💬 貼上 Gemini 對話產出的菜單（不呼叫 AI、不耗額度） -->
+    <div id="modal-chat-import" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-end sm:items-center sm:justify-center" onclick="if(event.target===this) app.closeModal('modal-chat-import')">
+        <div class="bg-white w-full sm:w-[400px] rounded-t-[30px] sm:rounded-[30px] p-6 shadow-2xl animate-slide-up">
+            <div class="flex justify-between items-start mb-3">
+                <h3 class="font-bold text-lg text-gray-800 tracking-wide">貼上對話的菜單</h3>
+                <button onclick="app.closeModal('modal-chat-import')" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-gray-100 transition border border-gray-100/50"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <p class="text-[11px] text-gray-400 mb-3 leading-relaxed">① 先按「複製提示詞」，貼到 Gemini 開頭，跟它討論到滿意　② 請它「定案」輸出 JSON　③ 把結果貼在下面匯入（至少 5 道，前 5 道排進週一～週五）。</p>
+            <button onclick="app.copyChatPrompt()" class="w-full mb-3 bg-gray-50 border border-gray-200 text-gray-600 font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">📋 複製提示詞</button>
+            <textarea id="chat-import-text" rows="8" placeholder="把 Gemini 輸出的 JSON 貼在這裡" class="w-full bg-gray-50 border border-gray-100 rounded-xl px-3 py-2.5 text-xs font-mono outline-none focus:border-brand-400 mb-4"></textarea>
+            <button onclick="app.submitChatImport()" class="w-full bg-brand-500 text-white font-bold py-3 rounded-2xl shadow-float hover:bg-brand-600 transition active:scale-95 text-sm">匯入為本週菜單</button>
+        </div>
+    </div>
     <!-- 🧊 冰箱單品操作（移冷凍/冷藏、標記備好、用完了） -->
     <div id="modal-fridge-item" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-end sm:items-center sm:justify-center" onclick="if(event.target===this) app.closeModal('modal-fridge-item')">
         <div class="bg-white w-full sm:w-[400px] rounded-t-[30px] sm:rounded-[30px] p-6 shadow-2xl animate-slide-up">
@@ -1520,6 +1536,11 @@
                     try {
                         return await app.infrastructure.ai.gasClientOnce(promptText, syncUrl);
                     } catch (e) {
+                        // 免費版「每日」額度用完：重試也沒用（還會多耗額度），直接給白話訊息
+                        if (/PerDay|per day|per_day/i.test(String(e.message || ''))) {
+                            const m = String(e.message).match(/retry in (\d+)m/i);
+                            throw new Error(`Gemini 免費版今日額度已用完，${m ? `約 ${m[1]} 分鐘後` : '明天'}才能再生成。可改用「匯入對話結果」，或到 GAS 指令碼屬性更換 GEMINI_MODEL／開啟付費。`);
+                        }
                         if (!app.infrastructure.ai.isBusyError(e.message)) throw e;
                         if (attempt >= MAX_TRY) {
                             throw new Error(`Gemini 目前忙線中（Google 伺服器暫時過載），已自動重試 ${MAX_TRY - 1} 次仍失敗。通常幾分鐘後就會恢復，請稍後再試一次。\n（原始訊息：${e.message}）`);
@@ -2360,6 +2381,81 @@
             app.infrastructure.storage.set('bento_plan', app.state.plan);
             app.navigateTo('planner');
             app.showToast('✨ 已根據內建食譜安排本週菜單！');
+        },
+
+        // 💬 貼上 Gemini 對話的菜單：使用者在 Gemini 討論定案後貼 JSON 進來，App 負責存檔、採買、冰箱
+        openChatImport: () => {
+            document.getElementById('chat-import-text').value = '';
+            document.getElementById('modal-chat-import').classList.remove('hidden');
+        },
+
+        // 提示詞＝沿用 App 內建的菜單格式（欄位與 generateAIPlan 完全一致），前面加「先討論、定案才輸出」
+        copyChatPrompt: async () => {
+            const u = app.state.user;
+            if (!u) return app.showToast('找不到使用者資料');
+            const fridge = (app.state.fridge || []).map(x => x.name).filter(Boolean).join('、');
+            const recentNames = (app.state.history || []).slice(0, 3)
+                .flatMap(h => (h.recipes || []).map(r => r.name)).filter(Boolean).slice(0, 20).join('、');
+            const body = app.domain.ai.promptFactory.createBatchPrompt(u, '均衡健康', 'lazy', false, fridge, '', recentNames, null, false);
+            const text = `【先討論，不要急著輸出】請先跟我討論本週便當的方向，我可以隨時要求換菜、調整口味。\n只有當我說「定案」時，才依下列規格輸出，且只輸出 JSON Array，不要任何其他文字。\n\n${body.replace(/^\s+/gm, '')}`;
+            try {
+                await navigator.clipboard.writeText(text);
+                app.showToast('✅ 已複製提示詞，貼到 Gemini 開頭');
+            } catch (e) {
+                app.showToast('⚠️ 無法自動複製，請改用瀏覽器允許剪貼簿');
+            }
+        },
+
+        submitChatImport: async () => {
+            const raw = document.getElementById('chat-import-text').value.trim();
+            if (!raw) return app.showToast('請先貼上 Gemini 輸出的 JSON');
+            let arr;
+            try {
+                arr = app.infrastructure.ai.parseAiJson(raw);
+                // 容錯：Gemini 若包成 {"recipes":[...]} / {"menu":[...]}，取出其中的陣列
+                if (arr.length === 1 && arr[0] && !arr[0].name) {
+                    const inner = Object.values(arr[0]).find(v => Array.isArray(v));
+                    if (inner) arr = inner;
+                }
+            } catch (e) {
+                return app.showModal(`無法讀取貼上的內容：${e.message}\n請確認貼的是完整的 JSON（從 [ 到 ]）。`, '匯入失敗', 'error');
+            }
+            const seen = new Set();
+            const valid = arr.filter(r => r && typeof r.name === 'string' && r.name.trim() && !seen.has(r.name) && seen.add(r.name));
+            if (valid.length < 5) {
+                return app.showModal(`只讀到 ${valid.length} 道有菜名的菜，至少需要 5 道才能排週一～週五。`, '匯入失敗', 'error');
+            }
+            if (!(await app.showModal(`讀到 ${valid.length} 道菜，確定匯入？目前的規劃將被覆蓋（舊菜單會先存進歷史）。`, '匯入菜單', 'confirm', '匯入'))) return;
+
+            app.archiveCurrentWeek();
+            const now = Date.now();
+            app.state.recipes = valid.slice(0, 10).map((r, i) => {
+                // 食材容錯：允許字串或 {name, qty, type}
+                const ings = (Array.isArray(r.ingredients) ? r.ingredients : [])
+                    .map(x => typeof x === 'string' ? { name: x, qty: '' } : x)
+                    .filter(x => x && x.name);
+                return {
+                    ...r, id: now + i, tags: [r.main_tag || '一般'], favorite: false,
+                    emoji: r.emoji || '🍱',
+                    prep_minutes: [10, 20, 30].includes(r.prep_minutes) ? r.prep_minutes : 20,
+                    sides: Array.isArray(r.sides) ? r.sides : [],
+                    ingredients: ings.map(ing => `${ing.name} ${ing.qty || ''}`.trim()),
+                    structured_ingredients: ings,
+                    storage_guide: (r.storage_guide && typeof r.storage_guide === 'object') ? r.storage_guide : null
+                };
+            });
+            app.infrastructure.storage.set('bento_recipes', app.state.recipes);
+            app.state.plan = { Mon: app.state.recipes[0].id, Tue: app.state.recipes[1].id, Wed: app.state.recipes[2].id, Thu: app.state.recipes[3].id, Fri: app.state.recipes[4].id };
+            app.infrastructure.storage.set('bento_plan', app.state.plan);
+            app.state.planWeek = app.mondayOfThisWeek();
+            app.infrastructure.storage.set('bento_plan_week', app.state.planWeek);
+            app.state.shopping = {};
+            app.infrastructure.storage.set('bento_shopping', app.state.shopping);
+
+            app.closeModal('modal-chat-import');
+            app.showToast(`🎉 已匯入 ${valid.length} 道菜`);
+            app.renderPlanner();
+            app.cloudSync.scheduleUpload();
         },
 
         copyLastWeekPlan: async () => {
