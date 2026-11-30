@@ -1827,7 +1827,7 @@
                         "main_tag", "cal", "p", "c", "f",
                         "sides" (Array of string, 配菜名稱列表 2~3 項, 例如: ["清炒花椰菜", "滷蛋", "玉米"]),
                         "ingredients" (Array of {name, qty, type}, 涵蓋主菜與全部配菜食材),
-                        "instructions" (字串, \\n 分隔，包含主菜與配菜做法),
+                        "instructions" (字串, \\n 分隔，每步格式「N. 重點動作｜細節」：｜前為 6~12 字、動詞開頭的關鍵動作（如「蒸熟地瓜與雞蛋」「中火煎雞胸」），｜後才放份量、時間、火候等細節，細節以「，」分隔、每項 15 字內；最重要的資訊一定放最前面，包含主菜與配菜做法),
                         "prep_minutes" (整數，整道便當從備料到盛盤的總預估時間，必須填入 10、20 或 30 其中之一，越簡單越快者填 10，一般填 20，複雜填 30),
                         "prep_guide" (字串，用 " | " 分隔各類別。格式規則：
                           ① 肉類/海鮮段：必須寫明食材名稱、重量、具體切法（如「逆紋切片」「切丁」「對半切」）、醃漬調料及用量，例如「雞胸肉200g逆紋切薄片，醬油1大匙、米酒1小匙、太白粉1小匙醃10分鐘」。
@@ -1860,7 +1860,7 @@
                         "cal", "p", "c", "f"（依已知食材與份量合理估算這整道菜的熱量/蛋白質/碳水/脂肪，單位分別為大卡與公克）,
                         "sides" (Array of string，若本身就是一份完整料理可為空陣列),
                         "ingredients" (Array of {name, qty, type}，依「已知食材」整理，份量不明時合理估算),
-                        "instructions" (字串, \\n 分隔，依「已知做法」整理，資料不足時依食材合理補齊步驟),
+                        "instructions" (字串, \\n 分隔，每步格式「N. 重點動作｜細節」：｜前為 6~12 字、動詞開頭的關鍵動作（如「蒸熟地瓜與雞蛋」「中火煎雞胸」），｜後才放份量、時間、火候等細節，細節以「，」分隔、每項 15 字內；最重要的資訊一定放最前面；依「已知做法」整理，資料不足時依食材合理補齊步驟),
                         "prep_minutes" (整數，從備料到盛盤的總預估時間，必須填入 10、20 或 30 其中之一),
                         "prep_guide" (字串，用 " | " 分隔各類別。肉類/海鮮須寫明切法與醃料用量，蔬菜須逐一列出具體切法，澱粉視情況，無則省略該段)
                     `;
@@ -1883,7 +1883,7 @@
                         【嚴格 JSON 格式要求】回傳 JSON Array (1個物件)，不含 Markdown。欄位：
                         "name", "emoji"（不可用 🍱）, "main_tag", "cal", "p", "c", "f",
                         "sides" (Array of string), "ingredients" (Array of {name, qty, type}),
-                        "instructions" (字串, \\n 分隔), "prep_minutes" (10、20 或 30), "prep_guide" (字串，" | " 分隔),
+                        "instructions" (字串, \\n 分隔，每步格式「N. 重點動作｜細節」：｜前為 6~12 字、動詞開頭的關鍵動作（如「蒸熟地瓜與雞蛋」「中火煎雞胸」），｜後才放份量、時間、火候等細節，細節以「，」分隔、每項 15 字內；最重要的資訊一定放最前面), "prep_minutes" (10、20 或 30), "prep_guide" (字串，" | " 分隔),
                         "changes"（一句話說明改了什麼，25 字內，例「青花菜改用冰箱的高麗菜」）
                     `;
                 },
@@ -1921,7 +1921,7 @@
                         "main_tag", "cal", "p", "c", "f",
                         "sides" (Array of string, 配菜名稱列表 2~3 項),
                         "ingredients" (Array of {name, qty, type}, 涵蓋主菜與全部配菜食材),
-                        "instructions" (字串, \\n 分隔，包含主菜與配菜做法),
+                        "instructions" (字串, \\n 分隔，每步格式「N. 重點動作｜細節」：｜前為 6~12 字、動詞開頭的關鍵動作（如「蒸熟地瓜與雞蛋」「中火煎雞胸」），｜後才放份量、時間、火候等細節，細節以「，」分隔、每項 15 字內；最重要的資訊一定放最前面，包含主菜與配菜做法),
                         "prep_minutes" (整數，整道便當從備料到盛盤的總預估時間，必須填入 10、20 或 30 其中之一),
                         "prep_guide" (字串，用 " | " 分隔各類別。每種蔬菜須逐一列出具體切法（切片/切絲/切丁/切小朵等），肉類須寫明切法與醃料用量，澱粉視情況，無則省略。範例："肉類：雞腿肉200g切大塊，醬油2匙、蒜末醃15分鐘 | 蔬菜：青花菜切小朵，香菇去蒂切片，玉米筍對半切 | 澱粉：白飯備用")。
                     `;
@@ -5005,6 +5005,9 @@
 
             const div = document.createElement('div');
             div.className = "bg-white p-3.5 rounded-2xl border border-gray-100 flex gap-3 items-start shadow-sm";
+            // 做法依「，」拆成條列，每行一個動作，不需展開即可一頁看完
+            const guideLines = filteredGuide.split(/[，,；;。]/).map(x => x.trim()).filter(Boolean)
+                .map(x => `<li class="text-xs text-gray-700 leading-snug">${x}</li>`).join('');
             const barColor = currentStep === 1 ? 'border-red-300' : 'border-green-300';
             div.innerHTML = `
                 <div class="pt-0.5">
@@ -5013,16 +5016,13 @@
                 <div class="flex-1 min-w-0">
                     <h4 class="font-bold text-gray-800 text-[15px] flex items-center flex-wrap gap-1">${icon} ${r.name} ${countBadge}</h4>
                     ${displayIngredients.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${displayIngredients.join('')}</div>` : ''}
-                    ${subTitle}
-                    <details class="mt-2" onclick="event.stopPropagation()">
-                        <summary class="text-[11px] text-gray-400 font-bold cursor-pointer select-none">做法</summary>
-                        <p class="text-xs text-gray-600 leading-relaxed mt-1 pl-2 border-l-4 ${barColor}">${filteredGuide}</p>
-                    </details>
+                    ${fullGuide ? '' : subTitle}
+                    <ul class="mt-1.5 pl-2 border-l-4 ${barColor} space-y-0.5">${guideLines}</ul>
                 </div>
             `;
 
             div.onclick = (e) => {
-                if(e.target.type !== 'checkbox' && !e.target.closest('details')) {
+                if(e.target.type !== 'checkbox' ) {
                     const chk = div.querySelector('input');
                     chk.checked = !chk.checked;
                 }
@@ -5261,7 +5261,12 @@
         formatCookStep: (raw) => {
             const esc = (t) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const hi = (t) => esc(t).replace(/(\d+(?:\.\d+)?\s*(?:分鐘|分|秒|小時|度|°C|g|公克|ml|cc|大匙|小匙|杯|半杯|片|顆|個|塊|條))/g, '<span class="text-brand-400">$1</span>');
-            const clauses = String(raw || '').replace(/^\s*\d+\s*[.、)）]\s*/, '').split(/[，,；;。]/).map(x => x.trim()).filter(Boolean);
+            const text = String(raw || '').replace(/^\s*\d+\s*[.、)）]\s*/, '');
+            // 新格式「重點動作｜細節」：｜前＝大字重點；舊資料沒有｜ → 退回取第一句
+            const bar = text.split(/[｜|]/);
+            const clauses = (bar.length > 1
+                ? [bar[0].trim(), ...bar.slice(1).join('，').split(/[，,；;。]/)]
+                : text.split(/[，,；;。]/)).map(x => x.trim()).filter(Boolean);
             if (!clauses.length) return esc(String(raw || ''));
             const [head, ...rest] = clauses;
             return `<span class="block text-3xl font-bold leading-snug tracking-wide text-white">${hi(head)}</span>` +
@@ -5473,7 +5478,7 @@
                         };
                         stepDiv.innerHTML = `
                             <div class="mt-0.5 relative"><input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-brand-500 focus:ring-brand-400 pointer-events-none"></div>
-                            <p class="text-sm text-gray-700 leading-6 select-none flex-1">${step}</p>
+                            <p class="text-sm text-gray-700 leading-6 select-none flex-1">${step.replace(/[｜|]/, '：')}</p>
                         `;
                         stepContainer.appendChild(stepDiv);
                     });
