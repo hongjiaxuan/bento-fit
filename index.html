@@ -992,7 +992,7 @@
             
             <h2 id="cook-step-num" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[15rem] font-bold text-white/[0.03] select-none pointer-events-none tracking-tighter">01</h2>
             
-            <p id="cook-step-text" class="text-3xl font-bold leading-relaxed tracking-widest text-white drop-shadow-md z-10">載入中...</p>
+            <div id="cook-step-text" class="z-10 max-w-full">載入中...</div>
             
             <p id="cook-tap-hint" class="text-brand-400/60 text-xs mt-12 tracking-widest uppercase font-mono animate-pulse z-10 flex items-center gap-2 transition-opacity duration-700">
                 <i class="fa-solid fa-hand-pointer"></i> 點擊畫面任意處繼續
@@ -1326,8 +1326,8 @@
 
             <div class="p-6 pb-2">
                 <div class="flex gap-2">
-                    <input type="text" id="input-new-staple" class="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-400 outline-none transition shadow-sm" placeholder="例如：鹽巴、橄欖油...">
-                    <button onclick="app.addStaple()" class="bg-brand-500 text-white px-5 rounded-xl font-bold shadow-soft hover:bg-brand-600 active:scale-95 transition">
+                    <input type="text" id="input-new-staple" class="flex-1 min-w-0 bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-brand-400 outline-none transition shadow-sm" placeholder="例如：鹽巴、橄欖油...">
+                    <button onclick="app.addStaple()" class="shrink-0 whitespace-nowrap bg-brand-500 text-white px-4 rounded-xl font-bold shadow-soft hover:bg-brand-600 active:scale-95 transition">
                         新增
                     </button>
                 </div>
@@ -1369,7 +1369,13 @@
                         新增
                     </button>
                 </div>
-                <p class="text-[10px] text-gray-300 mt-2 px-1 tracking-wider">臨時買了清單外的食材，也能直接記在這裡</p>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button type="button" onclick="app.fridgeQtyQuick('1')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">1</button><button type="button" onclick="app.fridgeQtyQuick('2')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">2</button><button type="button" onclick="app.fridgeQtyQuick('3')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">3</button><button type="button" onclick="app.fridgeQtyQuick('4')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">4</button><button type="button" onclick="app.fridgeQtyQuick('5')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">5</button><button type="button" onclick="app.fridgeQtyQuick('6')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">6</button><button type="button" onclick="app.fridgeQtyQuick('8')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">8</button><button type="button" onclick="app.fridgeQtyQuick('10')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-white text-gray-700 border-gray-200">10</button>
+                    <span class="w-full h-0"></span>
+                    <button type="button" onclick="app.fridgeQtyQuick('個')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">個</button><button type="button" onclick="app.fridgeQtyQuick('片')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">片</button><button type="button" onclick="app.fridgeQtyQuick('顆')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">顆</button><button type="button" onclick="app.fridgeQtyQuick('包')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">包</button><button type="button" onclick="app.fridgeQtyQuick('盒')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">盒</button><button type="button" onclick="app.fridgeQtyQuick('條')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">條</button><button type="button" onclick="app.fridgeQtyQuick('g')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">g</button><button type="button" onclick="app.fridgeQtyQuick('斤')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">斤</button><button type="button" onclick="app.fridgeQtyQuick('半')" class="min-w-[36px] h-9 px-2.5 rounded-full text-sm font-bold border active:scale-90 transition bg-brand-50 text-brand-700 border-brand-100">半</button>
+                    <button type="button" onclick="app.fridgeQtyQuick('')" class="h-9 px-3 rounded-full text-xs font-bold border border-gray-200 text-gray-400 bg-white active:scale-90">清除</button>
+                </div>
+                <p class="text-[10px] text-gray-300 mt-1 px-1 tracking-wider">臨時買了清單外的食材，也能直接記在這裡</p>
             </div>
 
             <div class="flex-1 overflow-y-auto p-6 pt-2">
@@ -2043,6 +2049,7 @@
             let totalItems = 0; let checkedItems = 0;
 
             Object.keys(aggMap).forEach(name => {
+                if (app.state.shopping[name] === 'fridge') return; // 已放入冰箱的不再出現在清單
                 const itemData = aggMap[name];
                 const targetCat = services.categorizeItem(name, itemData.type, config);
                 const qtyStr = itemData.qtys.length > 0 ? ` <span class="text-xs text-brand-400 ml-2 font-mono">(${itemData.qtys.join(' + ')})</span>` : "";
@@ -4368,7 +4375,7 @@
 
             clearShoppingList: async () => {
                 if (!(await app.showModal('確定要清除所有「已買」項目嗎？此操作無法復原。', '清除已買', 'danger', '確認清除'))) return;
-                for(let k in app.state.shopping) { if(app.state.shopping[k]) delete app.state.shopping[k]; }
+                for(let k in app.state.shopping) { if(app.state.shopping[k] === true) delete app.state.shopping[k]; }
                 localStorage.setItem('bento_shopping', JSON.stringify(app.state.shopping));
                 app.renderShopping();
                 app.cloudSync.scheduleUpload();
@@ -4386,14 +4393,14 @@
 
                 // 1. 菜單食材：已勾選者轉入
                 Object.keys(aggMap).forEach(name => {
-                    if (app.state.shopping[name]) {
+                    if (app.state.shopping[name] === true) {
                         const itemData = aggMap[name];
                         added.push({
                             id: base++, name,
                             qty: (itemData.qtys && itemData.qtys.length) ? itemData.qtys.join(' + ') : '',
                             type: itemData.type || 'pantry', purchaseDate: today
                         });
-                        delete app.state.shopping[name];
+                        app.state.shopping[name] = 'fridge'; // 標記已入冰箱：保留標記，清單不會再重複出現
                     }
                 });
 
@@ -4634,6 +4641,13 @@
                             </div>
                         </div>`;
                 }).join('');
+            },
+
+            // 冰箱快速輸入：點數字／單位直接接在份量欄後面（例：2 → 片 ＝ 2片），空字串＝清除
+            fridgeQtyQuick: (tok) => {
+                const el = document.getElementById('input-fridge-qty');
+                if (!el) return;
+                el.value = tok === '' ? '' : (el.value || '') + tok;
             },
 
             addFridgeItem: () => {
@@ -4927,17 +4941,16 @@
                 // 肉類/海鮮階段：抓取生鮮、肉類、海鮮
                 const meats = si.filter(i => i.type === '生鮮' || i.type === '肉類' || i.type === '海鮮');
                 const seasonings = si.filter(i => i.type === '雜貨' || i.type === '調味' || i.type === '乾料');
-                const mainMeat = meats.length > 0 ? meats.map(m => `${m.name} ${m.qty}`.trim()).join('、') : r.name;
-                const marinade = seasonings.length > 0 ? seasonings.slice(0, 4).map(s => `${s.name}${s.qty}`).join('、') : "鹽、胡椒 (基本醃漬)";
-                subTitle = `<span class="text-gray-700 font-bold text-base">${mainMeat}</span>`;
-                displayIngredients = [`<span class="text-xs text-gray-500">建議醃料：</span><span class="text-xs text-brand-600">${marinade}</span>`];
+                // 主食材＝紅色標籤；醃料＝琥珀色標籤（菜名已在卡片標題，不再重複）
+                const marinades = seasonings.length > 0 ? seasonings.slice(0, 4).map(s => `${s.name}${s.qty || ''}`.trim()) : ['鹽', '胡椒'];
+                displayIngredients = meats.map(m => `<span class="inline-block bg-red-50 text-red-700 text-xs font-bold px-2 py-1 rounded-lg border border-red-100">${`${m.name} ${m.qty || ''}`.trim()}</span>`);
+                subTitle = `<div class="flex flex-wrap items-center gap-1 mt-1.5"><span class="text-[11px] text-gray-400 font-bold">醃</span>${marinades.map(m => `<span class="inline-block bg-amber-50 text-amber-700 text-xs px-2 py-0.5 rounded-lg border border-amber-100">${m}</span>`).join('')}</div>`;
                 icon = "🥩";
             } else if (currentStep === 2) {
                 // 蔬菜階段：抓取蔬果、蔬菜
                 const vegs = si.filter(i => i.type === '蔬果' || i.type === '蔬菜');
                 if (vegs.length > 0) {
-                    subTitle = "需處理蔬菜：";
-                    displayIngredients = vegs.map(v => `<span class="inline-block bg-green-50 text-green-700 text-xs px-2 py-1 rounded mr-1 mb-1 border border-green-100">${v.name} ${v.qty}</span>`);
+                    displayIngredients = vegs.map(v => `<span class="inline-block bg-green-50 text-green-700 text-xs font-bold px-2 py-1 rounded-lg border border-green-100">${v.name} ${v.qty}</span>`);
                 } else {
                     // 透過正則從 ingredients 字串列表擷取蔬菜名稱
                     const { config } = app.domain.shopping;
@@ -4945,10 +4958,9 @@
                         .map(s => (typeof s === 'string' ? s : s.name) || '')
                         .filter(n => n.match(config.regex.veg));
                     if (vegNames.length > 0) {
-                        subTitle = "需處理蔬菜：";
-                        displayIngredients = vegNames.map(n => `<span class="inline-block bg-green-50 text-green-700 text-xs px-2 py-1 rounded mr-1 mb-1 border border-green-100">${n.split(' ')[0]}</span>`);
+                        displayIngredients = vegNames.map(n => `<span class="inline-block bg-green-50 text-green-700 text-xs font-bold px-2 py-1 rounded-lg border border-green-100">${n.split(' ')[0]}</span>`);
                     } else {
-                        displayIngredients = [`<span class="text-xs text-gray-400">請參考下方處理指南</span>`];
+                        displayIngredients = [];
                     }
                 }
                 icon = "🥦";
@@ -4992,37 +5004,25 @@
                 : "";
 
             const div = document.createElement('div');
-            div.className = "bg-white p-4 rounded-xl border border-gray-100 flex gap-3 items-start shadow-sm";
+            div.className = "bg-white p-3.5 rounded-2xl border border-gray-100 flex gap-3 items-start shadow-sm";
+            const barColor = currentStep === 1 ? 'border-red-300' : 'border-green-300';
             div.innerHTML = `
-                <div class="pt-1">
+                <div class="pt-0.5">
                     <input type="checkbox" class="w-5 h-5 rounded text-brand-500 focus:ring-brand-400 cursor-pointer" id="prep-chk-${r.id}">
                 </div>
-                <div class="flex-1">
-                    <div class="flex justify-between items-start">
-                        <h4 class="font-bold text-gray-800 text-sm mb-1 flex items-center flex-wrap">
-                            ${icon} ${r.name} ${countBadge}
-                        </h4>
-                    </div>
-                    
-                    <div class="mb-2 text-sm">
-                        ${subTitle}
-                        <div class="mt-1 flex flex-wrap gap-1">
-                            ${displayIngredients.join('')}
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-50 p-3 rounded-lg mt-2 relative overflow-hidden">
-                        <div class="absolute left-0 top-0 bottom-0 w-1 ${currentStep === 1 ? 'bg-red-400' : 'bg-green-400'}"></div>
-                        <p class="text-[10px] text-gray-400 font-bold mb-1 pl-2">
-                            <i class="fa-solid fa-clipboard-list"></i> ${currentStep === 1 ? '肉類處理' : '蔬菜處理'}
-                        </p>
-                        <p class="text-xs text-gray-700 leading-relaxed pl-2 font-medium">${filteredGuide}</p>
-                    </div>
+                <div class="flex-1 min-w-0">
+                    <h4 class="font-bold text-gray-800 text-[15px] flex items-center flex-wrap gap-1">${icon} ${r.name} ${countBadge}</h4>
+                    ${displayIngredients.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${displayIngredients.join('')}</div>` : ''}
+                    ${subTitle}
+                    <details class="mt-2" onclick="event.stopPropagation()">
+                        <summary class="text-[11px] text-gray-400 font-bold cursor-pointer select-none">做法</summary>
+                        <p class="text-xs text-gray-600 leading-relaxed mt-1 pl-2 border-l-4 ${barColor}">${filteredGuide}</p>
+                    </details>
                 </div>
             `;
-            
+
             div.onclick = (e) => {
-                if(e.target.type !== 'checkbox') {
+                if(e.target.type !== 'checkbox' && !e.target.closest('details')) {
                     const chk = div.querySelector('input');
                     chk.checked = !chk.checked;
                 }
@@ -5257,6 +5257,17 @@
             app.renderCookingStep();
         },
 
+        // 把一長句步驟拆成「大字重點動作」＋「小字條列細節」，並標出時間／份量
+        formatCookStep: (raw) => {
+            const esc = (t) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const hi = (t) => esc(t).replace(/(\d+(?:\.\d+)?\s*(?:分鐘|分|秒|小時|度|°C|g|公克|ml|cc|大匙|小匙|杯|半杯|片|顆|個|塊|條))/g, '<span class="text-brand-400">$1</span>');
+            const clauses = String(raw || '').replace(/^\s*\d+\s*[.、)）]\s*/, '').split(/[，,；;。]/).map(x => x.trim()).filter(Boolean);
+            if (!clauses.length) return esc(String(raw || ''));
+            const [head, ...rest] = clauses;
+            return `<span class="block text-3xl font-bold leading-snug tracking-wide text-white">${hi(head)}</span>` +
+                (rest.length ? `<ul class="mt-6 space-y-3 text-left inline-block max-w-full">${rest.map(x => `<li class="flex gap-2 text-lg font-medium leading-snug text-gray-300 tracking-wide"><span class="text-brand-500 shrink-0">•</span><span>${hi(x)}</span></li>`).join('')}</ul>` : '');
+        },
+
         renderCookingStep: () => {
             const s = app.state.cookingSession;
             if (!s) return;
@@ -5264,7 +5275,7 @@
 
             // 更新文字與進度條
             document.getElementById('cook-step-num').innerText = (s.current + 1).toString().padStart(2, '0');
-            document.getElementById('cook-step-text').innerText = s.steps[s.current];
+            document.getElementById('cook-step-text').innerHTML = app.formatCookStep(s.steps[s.current]);
             document.getElementById('cook-progress-text').innerText = `${s.current + 1} / ${total}`;
             document.getElementById('cook-progress-bar').style.width = `${((s.current + 1) / total) * 100}%`;
 
