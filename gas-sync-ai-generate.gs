@@ -338,3 +338,40 @@ function testHandleAiGenerate() {
   const result = handleAiGenerate_({ prompt: '請回傳 JSON 陣列：[{"name":"測試便當","cal":500}]' });
   Logger.log(result.getContent());
 }
+
+// 🔎 新增：列出此 Key 可用的 Gemini 模型，並逐一實測是否能回應（在 GAS 編輯器選這個函式按「執行」，看執行紀錄）
+// 只實測「flash／lite」系列、且支援 generateContent 的模型，避免耗太多額度；每個模型只送一個極短請求
+function testListGeminiModels() {
+  if (!GEMINI_API_KEY) { Logger.log("尚未設定 GEMINI_API_KEY"); return; }
+  const listRes = UrlFetchApp.fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=" + GEMINI_API_KEY,
+    { muteHttpExceptions: true }
+  );
+  if (listRes.getResponseCode() !== 200) {
+    Logger.log("列模型失敗 (" + listRes.getResponseCode() + ")：" + listRes.getContentText());
+    return;
+  }
+  const models = (JSON.parse(listRes.getContentText()).models || [])
+    .filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
+    .map(m => String(m.name).replace(/^models\//, ""))
+    .filter(n => /flash|lite/i.test(n) && !/image|tts|audio|live|embed|vision|thinking-exp/i.test(n));
+  Logger.log("可用且支援 generateContent 的 flash/lite 模型共 " + models.length + " 個，開始逐一實測…");
+  models.forEach(function (name) {
+    const t0 = Date.now();
+    const r = UrlFetchApp.fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + name + ":generateContent?key=" + GEMINI_API_KEY,
+      {
+        method: "post", contentType: "application/json", muteHttpExceptions: true,
+        payload: JSON.stringify({ contents: [{ parts: [{ text: "回覆 OK 兩個字" }] }] })
+      }
+    );
+    const code = r.getResponseCode();
+    let note = "";
+    if (code !== 200) {
+      try { note = (JSON.parse(r.getContentText()).error || {}).message || ""; } catch (e) { note = r.getContentText(); }
+      note = String(note).slice(0, 80);
+    }
+    Logger.log((code === 200 ? "✅ " : "❌ ") + name + "｜" + code + "｜" + (Date.now() - t0) + "ms" + (note ? "｜" + note : ""));
+  });
+  Logger.log("實測完成。挑 ✅ 且毫秒數較短的，填進指令碼屬性 GEMINI_MODEL。");
+}
